@@ -93,7 +93,8 @@ footer{padding:10px 0 20px}
 <div class="seg"><button id="ta1" class="on" type="button">Entrar</button><button id="ta2" type="button">Criar conta</button></div>
 <div id="fl"><label for="le">E-mail</label><input id="le" type="email" autocomplete="email">
 <label for="lp">Palavra-passe</label><input id="lp" type="password" autocomplete="current-password">
-<button id="lbtn" class="btn" type="button" style="margin-top:16px">Entrar</button></div>
+<button id="lbtn" class="btn" type="button" style="margin-top:16px">Entrar</button>
+<p style="margin:14px 0 0"><button id="forgot" class="lk" type="button">Esqueci a palavra-passe</button></p></div>
 <div id="fs" hidden><div class="f2"><div class="full"><label for="sn">Nome</label><input id="sn" autocomplete="name"></div>
 <div class="full"><label for="se">E-mail</label><input id="se" type="email" autocomplete="email"></div>
 <div><label for="sw">WhatsApp</label><input id="sw" type="tel" inputmode="tel" autocomplete="tel" placeholder="84 000 0000"></div>
@@ -103,6 +104,17 @@ footer{padding:10px 0 20px}
 <label class="ck"><input type="checkbox" id="sk"><span>Aceito partilhar os meus preços, sem o meu nome, no ranking do mercado (opcional).</span></label>
 <label class="ck"><input type="checkbox" id="sa"><span>Li e aceito os <button class="lk" type="button" data-lg="termos">Termos e condições</button> e a <button class="lk" type="button" data-lg="priv">Política de privacidade</button>.</span></label>
 <button id="sbtn" class="btn" type="button">Criar conta grátis</button></div>
+<div id="fv" hidden><p style="margin:0 0 6px"><b>Verifica o teu e-mail</b></p><p class="mu" id="vtxt" style="margin-top:0"></p>
+<label for="vc">Código de verificação</label><input id="vc" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código recebido por e-mail">
+<button id="vbtn" class="btn" type="button" style="margin-top:14px">Verificar e entrar</button>
+<p style="margin:14px 0 0"><button id="vres" class="lk" type="button">Reenviar código</button></p><p style="margin:8px 0 0"><button id="vback" class="lk" type="button">Voltar</button></p></div>
+<div id="fr" hidden><p style="margin:0 0 6px"><b>Recuperar a palavra-passe</b></p><p class="mu" style="margin-top:0">Escreve o teu e-mail e enviamos um código.</p>
+<label for="re">E-mail</label><input id="re" type="email" autocomplete="email">
+<button id="rsend" class="btn" type="button" style="margin-top:14px">Enviar código</button>
+<div id="rs2" hidden><label for="rc">Código recebido por e-mail</label><input id="rc" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+<label for="rp">Nova palavra-passe (mínimo 6 caracteres)</label><input id="rp" type="password" autocomplete="new-password">
+<button id="rok" class="btn" type="button" style="margin-top:14px">Guardar nova palavra-passe</button></div>
+<p style="margin:14px 0 0"><button id="rback" class="lk" type="button">Voltar</button></p></div>
 <p id="amsg" class="err" role="alert"></p>
 <p class="mu" style="margin:0">Só tu vês os teus produtos e custos. Precisas de ajuda? <a href="https://wa.me/258849159450?s=p" target="_blank" rel="noopener" style="color:var(--tx)">Fala connosco no WhatsApp</a>.</p>
 </div></div></div>
@@ -224,6 +236,7 @@ footer{padding:10px 0 20px}
 <details open><summary>Histórico de alterações</summary><div class="in"><div id="ht"></div></div></details>
 </div>
 <div id="v4" hidden>
+<button class="mi" type="button" id="mnews">Novidades <span id="nbadge">›</span></button>
 <button class="mi" type="button" data-lg="termos">Termos e condições <span>›</span></button>
 <button class="mi" type="button" data-lg="priv">Política de privacidade <span>›</span></button>
 <button class="mi" type="button" data-lg="uso">Política de uso e cookies <span>›</span></button>
@@ -232,6 +245,7 @@ footer{padding:10px 0 20px}
 <label class="ck"><input type="checkbox" id="pshare"><span>Partilhar os meus preços, sem o meu nome, no ranking do mercado</span></label>
 <label class="ck"><input type="checkbox" id="pavisos" checked><span>Quero receber avisos por e-mail quando um preço precisar de ajuste (disponível em breve)</span></label>
 <button id="sair" type="button" class="btn">Sair</button></div></details>
+<p class="mu" style="text-align:center;font-size:13px">Versão <span id="ver"></span></p>
 </div>
 </main>
 </div>
@@ -302,7 +316,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function num(x){var n=parseFloat(String(x).replace(",","."));return isFinite(n)?n:0}
 var SB_URL="https://orutfhzfueiigepensux.supabase.co",SB_KEY="sb_publishable_60dRQMcfmibbmkrwcml4WQ_FOnyJtxg";
 var sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-var S={items:[],hist:[]},ME=null,PERFIL=null,editId=null,FX=["ren","sal","ene","out"],FXC={ren:"renda",sal:"salarios",ene:"energia",out:"outras"},PF=["prod","cat","pv","conc","concmax","mat","emb","tra","mod","p","qty"];
+var VER="1.1",S={items:[],hist:[],news:[]},ME=null,PERFIL=null,editId=null,FX=["ren","sal","ene","out"],FXC={ren:"renda",sal:"salarios",ene:"energia",out:"outras"},PF=["prod","cat","pv","conc","concmax","mat","emb","tra","mod","p","qty"];
 
 function cfTotal(){return FX.reduce(function(a,k){return a+v(k)},0)}
 function tab(n){for(var i=1;i<=4;i++){$("v"+i).hidden=n!==i;$("tb"+i).className=n===i?"on":""}if(n===3)renderDash();window.scrollTo(0,0)}
@@ -312,6 +326,9 @@ var LEG={
 termos:{t:"Termos e condições",h:"<p>Última actualização: dezembro de 2026.</p><h3>1. Quem somos</h3><p>A ferramenta PRECIFIC é gerida por Elton Rvga (Era Revolucionária / ER GESTÃO), em Xai-Xai, Moçambique. Contacto: "+MAIL+" ou WhatsApp +258 84 915 9450.</p><h3>2. O que oferece</h3><p>Uma ferramenta para calcular custos, lucro, preços e acompanhar a evolução dos preços do teu negócio. Os resultados são estimativas feitas com os valores que preenches. Não substituem o conselho de um contabilista, jurista ou consultor.</p><h3>3. A tua conta</h3><p>Deves dar informações verdadeiras e guardar a tua palavra-passe. És responsável pelo que é feito com a tua conta. Podes pedir a eliminação da conta a qualquer momento.</p><h3>4. Uso permitido</h3><p>Usa a ferramenta só para a gestão legítima do teu negócio. Não é permitido tentar aceder a dados de outras pessoas, danificar o serviço ou introduzir informação falsa de forma abusiva.</p><h3>5. Responsabilidade</h3><p>Fazemos o possível para o serviço funcionar bem, mas não garantimos que esteja sempre disponível nem livre de erros. Não somos responsáveis por perdas resultantes de decisões tomadas com base nos resultados.</p><h3>6. Propriedade intelectual</h3><p>O nome PRECIFIC, o framework e o conteúdo da ferramenta pertencem a Elton Rvga. Os dados que introduzes continuam a ser teus.</p><h3>7. Alterações</h3><p>Podemos actualizar estes termos. Quando houver mudanças importantes, avisaremos na ferramenta.</p><h3>8. Lei aplicável</h3><p>Estes termos regem-se pela lei de Moçambique.</p>"},
 priv:{t:"Política de privacidade",h:"<p>Última actualização: dezembro de 2026.</p><h3>Que dados recolhemos</h3><ul><li>Dados da conta: nome, e-mail, WhatsApp, cidade e tipo de negócio.</li><li>Dados da ferramenta: produtos, custos, preços, vendas, despesas fixas e histórico de alterações de preço.</li></ul><h3>Para que usamos</h3><ul><li>Criar a tua conta e guardar os teus dados.</li><li>Mostrar-te resultados, alertas e a evolução dos preços.</li><li>Contactar-te sobre a ferramenta e responder às tuas dúvidas.</li><li>Ranking do mercado: apenas se aceitares, os teus preços entram em médias por cidade e tipo de produto, sem o teu nome. O ranking só aparece com dados de pelo menos 5 produtos.</li></ul><h3>Com quem partilhamos</h3><p>Não vendemos os teus dados. Usamos serviços técnicos para guardar os dados (Supabase) e para avisar o administrador de novos cadastros por e-mail (Web3Forms).</p><h3>Segurança</h3><p>Cada pessoa só vê os seus próprios produtos e custos. Usa uma palavra-passe forte e não a partilhes.</p><h3>Os teus direitos</h3><p>Podes pedir para ver, corrigir ou eliminar os teus dados, ou retirar o consentimento para o ranking, através de "+MAIL+" ou do WhatsApp +258 84 915 9450. Também podes desligar a partilha do ranking em Menu, A minha conta.</p><h3>Conservação</h3><p>Guardamos os dados enquanto a conta existir. Ao eliminarmos a conta, os dados são apagados.</p>"},
 uso:{t:"Política de uso e cookies",h:"<p>Última actualização: dezembro de 2026.</p><h3>Uso justo</h3><p>A ferramenta destina-se a donos de negócios e gestores. Pedimos que a uses com boa-fé e que não partilhes o acesso com terceiros.</p><h3>Cookies e armazenamento</h3><p>Não usamos cookies de publicidade. O teu navegador guarda localmente a sessão iniciada, para não teres de entrar de cada vez. Ao sair da conta, essa sessão é apagada.</p><h3>Avisos</h3><p>Os avisos de preço são mostrados dentro da ferramenta. Avisos por e-mail serão activados mais tarde e só os receberás se mantiveres essa opção ligada em Menu, A minha conta.</p><h3>Dúvidas</h3><p>Fala connosco por WhatsApp (+258 84 915 9450) ou por "+MAIL+".</p>"}};
+function newsSeen(){try{return Number(localStorage.getItem("precific-news")||0)}catch(e){return 0}}
+function newsBadge(){var n=S.news.filter(function(x){return x.id>newsSeen()}).length;$("nbadge").textContent=n?n+(n>1?" novas":" nova"):"›";$("nbadge").style.color=n?"var(--gold)":"";$("ver").textContent=VER}
+$("mnews").addEventListener("click",function(){$("lgt").textContent="Novidades";$("lgc").innerHTML=S.news.length?S.news.map(function(x){return"<h3>"+esc(x.titulo)+'</h3><p class="mu">'+fmtD(x.criado_em)+"</p><p>"+esc(x.texto)+"</p>"}).join(""):"<p>Ainda não há novidades.</p>";$("lg").hidden=false;try{if(S.news.length)localStorage.setItem("precific-news",String(S.news[0].id))}catch(e){}newsBadge()});
 function showLegal(k){var x=LEG[k];$("lgt").textContent=x.t;$("lgc").innerHTML=x.h;$("lg").hidden=false;$("lg").scrollTop=0}
 $("lgb").addEventListener("click",function(){$("lg").hidden=true});
 document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-lg]"):null;if(t)showLegal(t.dataset.lg)});
@@ -383,6 +400,8 @@ var pr=await sb.from("produtos").select("*").order("id");
 S.items=(pr.data||[]).map(function(r){return{id:r.id,f:r.dados||{}}});
 try{var hh=await sb.from("historico_precos").select("*").order("criado_em");S.hist=hh.error?[]:(hh.data||[])}catch(e){S.hist=[]}
 $("pavisos").checked=!PERFIL||PERFIL.avisos_email!==false;
+try{var nv=await sb.from("novidades").select("*").order("id",{ascending:false}).limit(20);S.news=nv.error?[]:(nv.data||[])}catch(e){S.news=[]}
+newsBadge();
 $("who").textContent=PERFIL?(PERFIL.nome+" · "+PERFIL.cidade):"";
 $("pshare").checked=!!(PERFIL&&PERFIL.partilha_mercado);
 show(true);calc();tab(1)}
@@ -392,12 +411,35 @@ if(!sb){show(false);say("Sem ligação. Verifica a internet e abre de novo.");re
 var r=await sb.auth.getSession();
 if(r.data&&r.data.session){await enter(r.data.session.user)}else{show(false)}}
 $("bn").addEventListener("click",function(){tab(2)});
-$("ta1").addEventListener("click",function(){$("fl").hidden=false;$("fs").hidden=true;$("ta1").className="on";$("ta2").className="";say("")});
-$("ta2").addEventListener("click",function(){$("fl").hidden=true;$("fs").hidden=false;$("ta2").className="on";$("ta1").className="";say("")});
+var RE="";
+$("forgot").addEventListener("click",function(){$("fl").hidden=true;$("fr").hidden=false;$("rs2").hidden=true;$("re").value=$("le").value;say("")});
+$("rsend").addEventListener("click",async function(){var em=$("re").value.trim();if(!em){say("Escreve o teu e-mail.");return}
+$("rsend").disabled=true;var r=await sb.auth.resetPasswordForEmail(em);$("rsend").disabled=false;
+if(r.error){say(/rate|seconds|many/i.test(r.error.message||"")?"Espera um minuto antes de pedir outro código.":"Não foi possível enviar o código: "+r.error.message);return}
+RE=em;$("rs2").hidden=false;say("Se este e-mail tiver conta, enviámos um código. Vê também o spam.")});
+$("rok").addEventListener("click",async function(){var c=$("rc").value.replace(/\s/g,""),pw=$("rp").value;
+if(!c){say("Escreve o código recebido por e-mail.");return}
+if(pw.length<6){say("A nova palavra-passe precisa de pelo menos 6 caracteres.");return}
+$("rok").disabled=true;var r=await sb.auth.verifyOtp({email:RE,token:c,type:"recovery"});
+if(r.error){$("rok").disabled=false;say(/expired|invalid/i.test(r.error.message||"")?"Código inválido ou expirado. Pede um novo código.":"Não foi possível verificar: "+r.error.message);return}
+var u=await sb.auth.updateUser({password:pw});$("rok").disabled=false;
+if(u.error){say("Não foi possível guardar a palavra-passe: "+u.error.message);return}
+say("");await enter(r.data.user)});
+$("rback").addEventListener("click",function(){$("ta1").click()});
+var PEND="";
+function showCode(em){PEND=em;$("fl").hidden=true;$("fs").hidden=true;$("fv").hidden=false;$("vtxt").textContent="Enviámos um código para "+em+". Escreve-o abaixo. Se não chegar, vê também o spam.";$("vc").value=""}
+$("vbtn").addEventListener("click",async function(){var c=$("vc").value.replace(/\s/g,"");if(!c){say("Escreve o código que recebeste por e-mail.");return}
+$("vbtn").disabled=true;var r=await sb.auth.verifyOtp({email:PEND,token:c,type:"signup"});$("vbtn").disabled=false;
+if(r.error){say(/expired|invalid/i.test(r.error.message||"")?"Código inválido ou expirado. Pede um novo código.":"Não foi possível verificar: "+r.error.message);return}
+say("");await enter(r.data.user)});
+$("vres").addEventListener("click",async function(){var r=await sb.auth.resend({type:"signup",email:PEND});say(r.error?(/rate|seconds|many/i.test(r.error.message||"")?"Espera um minuto antes de pedir outro código.":"Não foi possível enviar o código: "+r.error.message):"Enviámos um novo código.")});
+$("vback").addEventListener("click",function(){$("ta1").click()});
+$("ta1").addEventListener("click",function(){$("fr").hidden=true;$("fv").hidden=true;$("fl").hidden=false;$("fs").hidden=true;$("ta1").className="on";$("ta2").className="";say("")});
+$("ta2").addEventListener("click",function(){$("fr").hidden=true;$("fv").hidden=true;$("fl").hidden=true;$("fs").hidden=false;$("ta2").className="on";$("ta1").className="";say("")});
 $("lbtn").addEventListener("click",async function(){
 var em=$("le").value.trim(),pw=$("lp").value;if(!em||!pw){say("Escreve o e-mail e a palavra-passe.");return}
 $("lbtn").disabled=true;var r=await sb.auth.signInWithPassword({email:em,password:pw});$("lbtn").disabled=false;
-if(r.error){var m1=r.error.message||"";say(/not confirmed/i.test(m1)?"Confirma primeiro o teu e-mail (ou desactiva Confirm email no Supabase).":/fetch|network|load failed/i.test(m1)?"Sem ligação ao servidor. Tenta de novo.":"E-mail ou palavra-passe incorrectos.");return}
+if(r.error){var m1=r.error.message||"";if(/not confirmed/i.test(m1)){sb.auth.resend({type:"signup",email:em});say("");showCode(em);return}say(/not confirmed/i.test(m1)?"Confirma primeiro o teu e-mail (ou desactiva Confirm email no Supabase).":/fetch|network|load failed/i.test(m1)?"Sem ligação ao servidor. Tenta de novo.":"E-mail ou palavra-passe incorrectos.");return}
 say("");await enter(r.data.user)});
 $("sbtn").addEventListener("click",async function(){
 var d={nome:$("sn").value.trim(),email:$("se").value.trim(),whatsapp:$("sw").value.trim(),cidade:$("sc").value.trim(),tipo_negocio:$("st").value.trim()},pw=$("sp").value;
@@ -409,7 +451,7 @@ var r=await sb.auth.signUp({email:d.email,password:pw,options:{data:{nome:d.nome
 $("sbtn").disabled=false;
 if(r.error){var em0=r.error.message||"";
 say(/registered|already/i.test(em0)?"Este e-mail já tem conta. Usa a opção Entrar.":/rate limit/i.test(em0)?"O Supabase atingiu o limite de e-mails. Desactiva Confirm email nas definições ou tenta daqui a uma hora.":/password/i.test(em0)?"Palavra-passe não aceite: "+em0:/invalid.*email|email.*invalid/i.test(em0)?"Este e-mail não é válido.":/not allowed|disabled/i.test(em0)?"Os novos registos estão desactivados no Supabase.":/fetch|network|load failed/i.test(em0)?"Sem ligação ao servidor. Verifica a internet e tenta de novo.":"Não foi possível criar a conta: "+em0);return}
-reportSignup(d,$("sk").checked);if(r.data.session){say("");await enter(r.data.user)}else{say("Conta criada. Confirma o teu e-mail e depois entra.")}});
+reportSignup(d,$("sk").checked);if(r.data.session){say("");await enter(r.data.user)}else{say("");showCode(d.email)}});
 $("pshare").addEventListener("change",async function(){if(!ME)return;var r=await sb.from("perfis").update({partilha_mercado:this.checked}).eq("id",ME.id);if(!r.error&&PERFIL)PERFIL.partilha_mercado=this.checked});
 $("sair").addEventListener("click",async function(){await sb.auth.signOut();ME=null;PERFIL=null;S.items=[];S.hist=[];editId=null;PF.concat(FX).forEach(function(k){$(k).value=""});$("le").value="";$("lp").value="";calc();show(false);$("ta1").click()});
 function renderV2(){
