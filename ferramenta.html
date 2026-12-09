@@ -72,7 +72,7 @@ label{color:var(--tx)}
 .ev{padding:12px 0;border-bottom:1px solid var(--bd)}.ev .evh{display:flex;justify-content:space-between;gap:8px}
 .bn{background:#fff4d6;color:#5a4300;border-radius:12px;padding:12px 14px;margin:14px 0;font-weight:600;cursor:pointer}
 @media (prefers-color-scheme:dark){.bn{background:#3a2f0d;color:#ffe28a}}
-#auth{min-height:100vh}.ah{background:var(--ink);color:#fff;padding:26px 0 30px}.ah h1{font-size:28px;line-height:1.2;margin:18px 0 10px}.ah p{color:#c8c8d0;margin:0 0 14px}
+#auth{min-height:100vh}.ah{background:var(--ink);color:#fff;padding:26px 0 30px}.ah h1{font-size:28px;line-height:1.2;margin:4px 0 10px}body.in .top a{display:none}.ah p{color:#c8c8d0;margin:0 0 14px}
 .ah li{color:#e6e6ea;margin-bottom:8px}.ac{margin-top:-14px}.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px;margin-bottom:20px}
 .seg{display:flex;background:var(--alt);border-radius:12px;padding:4px;margin-bottom:6px}.seg button{flex:1;border:0;background:transparent;color:var(--mu);font:700 15px system-ui,sans-serif;padding:11px;border-radius:9px;cursor:pointer}.seg .on{background:var(--ink);color:var(--gold)}
 .f2{display:grid;grid-template-columns:1fr;gap:0 12px}@media(min-width:520px){.f2{grid-template-columns:1fr 1fr}.f2 .full{grid-column:1/3}}
@@ -86,8 +86,7 @@ footer{padding:10px 0 20px}
 <body>
 <header class="top"><div class="w"><span class="mark">P</span><div><b>PRECIFIC</b><small>Geração de Lucro</small></div><a href="https://wa.me/258849159450?s=p" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.4.1.1.1.7-.1 1.2Z"/></svg>Ajuda</a></div></header>
 <div id="auth" hidden>
-<div class="ah"><div class="w"><div style="display:flex;align-items:center;gap:10px"><span class="mark">P</span><b style="font-size:19px">PRECIFIC</b></div>
-<h1>Descobre o preço certo e quanto lucras em cada venda.</h1>
+<div class="ah"><div class="w"><h1>Descobre o preço certo e quanto lucras em cada venda.</h1>
 <p>Conta gratuita para donos de pequenos negócios.</p>
 <ul style="padding-left:18px;margin:0"><li>Calcula custos, lucro e quanto vender para não perder dinheiro</li><li>Regista cada mudança de preço e o motivo</li><li>Compara os teus preços com o mercado da tua cidade</li></ul></div></div>
 <div class="w ac"><div class="card">
@@ -373,7 +372,7 @@ var d=r.data&&r.data[0];
 if(!d){el.textContent="Ainda não há dados suficientes em "+PERFIL.cidade+" para este tipo de produto. Quando mais negócios partilharem os preços, o ranking aparece aqui.";return}
 el.textContent=d.total+" produtos deste tipo em "+PERFIL.cidade+". Preço médio: "+f(Number(d.preco_medio))+" (de "+f(Number(d.preco_min))+" a "+f(Number(d.preco_max))+"). O teu preço está acima ou igual ao de "+Number(d.percentil)+"% dos outros."},700)}
 function say(m){$("amsg").textContent=m}
-function show(inside){$("auth").hidden=inside;$("app").hidden=!inside}
+function show(inside){document.body.classList.toggle("in",inside);$("auth").hidden=inside;$("app").hidden=!inside}
 async function enter(user){
 ME=user;
 var p=await sb.from("perfis").select("*").eq("id",user.id).maybeSingle();PERFIL=p.data;
@@ -398,7 +397,7 @@ $("ta2").addEventListener("click",function(){$("fl").hidden=true;$("fs").hidden=
 $("lbtn").addEventListener("click",async function(){
 var em=$("le").value.trim(),pw=$("lp").value;if(!em||!pw){say("Escreve o e-mail e a palavra-passe.");return}
 $("lbtn").disabled=true;var r=await sb.auth.signInWithPassword({email:em,password:pw});$("lbtn").disabled=false;
-if(r.error){say("E-mail ou palavra-passe incorrectos.");return}
+if(r.error){var m1=r.error.message||"";say(/not confirmed/i.test(m1)?"Confirma primeiro o teu e-mail (ou desactiva Confirm email no Supabase).":/fetch|network|load failed/i.test(m1)?"Sem ligação ao servidor. Tenta de novo.":"E-mail ou palavra-passe incorrectos.");return}
 say("");await enter(r.data.user)});
 $("sbtn").addEventListener("click",async function(){
 var d={nome:$("sn").value.trim(),email:$("se").value.trim(),whatsapp:$("sw").value.trim(),cidade:$("sc").value.trim(),tipo_negocio:$("st").value.trim()},pw=$("sp").value;
@@ -408,7 +407,8 @@ if(!$("sa").checked){say("Aceita guardar os teus dados para criares a conta.");r
 $("sbtn").disabled=true;
 var r=await sb.auth.signUp({email:d.email,password:pw,options:{data:{nome:d.nome,whatsapp:d.whatsapp,cidade:d.cidade,tipo_negocio:d.tipo_negocio,partilha:$("sk").checked}}});
 $("sbtn").disabled=false;
-if(r.error){say(/registered|already/i.test(r.error.message||"")?"Este e-mail já tem conta. Usa a opção Entrar.":"Não foi possível criar a conta. Tenta de novo.");return}
+if(r.error){var em0=r.error.message||"";
+say(/registered|already/i.test(em0)?"Este e-mail já tem conta. Usa a opção Entrar.":/rate limit/i.test(em0)?"O Supabase atingiu o limite de e-mails. Desactiva Confirm email nas definições ou tenta daqui a uma hora.":/password/i.test(em0)?"Palavra-passe não aceite: "+em0:/invalid.*email|email.*invalid/i.test(em0)?"Este e-mail não é válido.":/not allowed|disabled/i.test(em0)?"Os novos registos estão desactivados no Supabase.":/fetch|network|load failed/i.test(em0)?"Sem ligação ao servidor. Verifica a internet e tenta de novo.":"Não foi possível criar a conta: "+em0);return}
 reportSignup(d,$("sk").checked);if(r.data.session){say("");await enter(r.data.user)}else{say("Conta criada. Confirma o teu e-mail e depois entra.")}});
 $("pshare").addEventListener("change",async function(){if(!ME)return;var r=await sb.from("perfis").update({partilha_mercado:this.checked}).eq("id",ME.id);if(!r.error&&PERFIL)PERFIL.partilha_mercado=this.checked});
 $("sair").addEventListener("click",async function(){await sb.auth.signOut();ME=null;PERFIL=null;S.items=[];S.hist=[];editId=null;PF.concat(FX).forEach(function(k){$(k).value=""});$("le").value="";$("lp").value="";calc();show(false);$("ta1").click()});
