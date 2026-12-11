@@ -195,28 +195,59 @@
                 Área reservada da PRECIFIC.
             </p>
 
-            <form id="loginForm">
+        <form id="loginForm">
 
-                <input type="email" id="email" mo placeholder="Email administrativo" required>
+    <input
+        type="email"
+        id="email"
+        placeholder="Email administrativo"
+        required
+    >
 
+    <input
+        type="password"
+        id="password"
+        placeholder="Palavra-passe"
+        required
+    >
 
+    <button type="button" id="forgotPassword">
+        Esqueci-me da palavra-passe
+    </button>
 
-                </button>
+    <div id="recoveryBox" style="display:none;">
 
-                <input type="password" id="password" placeholder="Palavra-passe" required>
+        <input
+            type="text"
+            id="recoveryCode"
+            placeholder="Código recebido por e-mail"
+            inputmode="numeric"
+            maxlength="8"
+        >
 
->
+        <input
+            type="password"
+            id="newPassword"
+            placeholder="Nova palavra-passe"
+        >
 
-<button type="button" id="forgotPassword">
+        <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Confirmar nova palavra-passe"
+        >
 
-  Esqueci-me da palavra-passe
+        <button type="button" id="verifyRecovery">
+            Confirmar código e alterar palavra-passe
+        </button>
 
-</button>
-                <button type="submit" style="width:100%">
-                    Entrar
-                </button>
+    </div>
 
-            </form>
+    <button type="submit" style="width:100%">
+        Entrar
+    </button>
+
+</form>
 
             <div class="message" id="loginMessage"></div>
 
@@ -458,7 +489,9 @@
 
                 await showDashboard(data.user);
             });
+  // RECUPERAÇÃO DA PALAVRA-PASSE
 document.getElementById("forgotPassword").addEventListener("click", async () => {
+
     const email = document.getElementById("email").value.trim();
 
     if (!email) {
@@ -475,16 +508,85 @@ document.getElementById("forgotPassword").addEventListener("click", async () => 
         return;
     }
 
-    loginMessage.textContent = "Enviámos um link de recuperação para o teu e-mail.";
+    document.getElementById("recoveryBox").style.display = "block";
+
+    loginMessage.textContent =
+        "Enviámos um código para o teu e-mail. Introduz o código abaixo.";
+
 });
-        async function logout() {
 
-            await db.auth.signOut();
 
-            showLogin();
-        }
+// VALIDAR CÓDIGO E ALTERAR PALAVRA-PASSE
+document.getElementById("verifyRecovery").addEventListener("click", async () => {
 
-    async function init() {
+    const email = document.getElementById("email").value.trim();
+    const code = document.getElementById("recoveryCode").value.trim();
+    const newPassword = document.getElementById("newPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (!email || !code || !newPassword || !confirmPassword) {
+        loginMessage.textContent = "Preenche todos os campos.";
+        return;
+    }
+
+    if (newPassword.length < 6) {
+        loginMessage.textContent =
+            "A palavra-passe deve ter pelo menos 6 caracteres.";
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        loginMessage.textContent = "As palavras-passe não coincidem.";
+        return;
+    }
+
+    loginMessage.textContent = "A verificar o código...";
+
+    const { error: verifyError } = await db.auth.verifyOtp({
+        email: email,
+        token: code,
+        type: "recovery"
+    });
+
+    if (verifyError) {
+        loginMessage.textContent =
+            "Código inválido ou expirado: " + verifyError.message;
+        return;
+    }
+
+    const { error: updateError } = await db.auth.updateUser({
+        password: newPassword
+    });
+
+    if (updateError) {
+        loginMessage.textContent =
+            "Erro ao alterar a palavra-passe: " + updateError.message;
+        return;
+    }
+
+    await db.auth.signOut();
+
+    document.getElementById("recoveryBox").style.display = "none";
+    document.getElementById("recoveryCode").value = "";
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmPassword").value = "";
+    document.getElementById("password").value = "";
+
+    loginMessage.textContent =
+        "Palavra-passe alterada com sucesso. Já podes entrar.";
+
+});
+
+
+// TERMINAR SESSÃO
+async function logout() {
+    await db.auth.signOut();
+    showLogin();
+}
+
+
+         // INICIALIZAR PAINEL
+async function init() {
     const { data, error } = await db.auth.getSession();
 
     if (error) {
