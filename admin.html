@@ -305,6 +305,11 @@
             </div>
 
             <p class="status" id="status"></p>
+            <div class="panel" style="margin-top:25px;">
+    <h3>Gestão de Utilizadores</h3>
+    <div id="userList">A carregar utilizadores...</div>
+    <div id="userDetails" style="margin-top:20px;"></div>
+</div>
 
         </div>
 
@@ -588,7 +593,63 @@ async function logout() {
          
 
         init();
+async function carregarUtilizadores() {
+    const lista = document.getElementById("userList");
+    const detalhes = document.getElementById("userDetails");
 
+    lista.textContent = "A carregar utilizadores...";
+
+    const { data, error } = await db.rpc(
+        "precific_admin_utilizadores"
+    );
+
+    if (error) {
+        lista.textContent = "Erro ao carregar utilizadores.";
+        console.error(error);
+        return;
+    }
+
+    lista.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        lista.textContent = "Nenhum utilizador encontrado.";
+        return;
+    }
+
+    data.forEach((u) => {
+        const botao = document.createElement("button");
+        botao.textContent = u.nome || u.email;
+        botao.type = "button";
+        botao.style.display = "block";
+        botao.style.margin = "8px 0";
+
+        botao.addEventListener("click", () => {
+            detalhes.replaceChildren();
+
+            const campos = [
+                ["Nome", u.nome],
+                ["E-mail", u.email],
+                ["WhatsApp", u.whatsapp],
+                ["Cidade", u.cidade],
+                ["Tipo de negócio", u.tipo_negocio],
+                ["Registo", u.criado_em
+                    ? new Date(u.criado_em).toLocaleDateString("pt-PT")
+                    : ""],
+                ["Partilha de mercado", u.partilha_mercado ? "Sim" : "Não"]
+            ];
+
+            campos.forEach(([titulo, valor]) => {
+                const p = document.createElement("p");
+                p.textContent = `${titulo}: ${valor || "Não informado"}`;
+                detalhes.appendChild(p);
+            });
+        });
+
+        lista.appendChild(botao);
+    });
+}
+
+carregarUtilizadores();
     </script>
 
 </body>
