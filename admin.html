@@ -585,21 +585,7 @@ async function logout() {
 }
 
 
-         // INICIALIZAR PAINEL
-async function init() {
-    const { data, error } = await db.auth.getSession();
-
-    if (error) {
-        showLogin();
-        return;
-    }
-
-    if (data.session) {
-        await showDashboard(data.session.user);
-    } else {
-        showLogin();
-    }
-}
+         
 
         init();
 
