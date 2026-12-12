@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Utilizadores | PRECIFIC</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px;
+            margin: 20px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .back-button {
+            background: #222;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>Gestão de Utilizadores</h2>
+        <button class="back-button" onclick="location.href='admin.html'">
+            Voltar ao Dashboard
+        </button>
+    </div>
+
+    <div class="panel">
+        <h3>Pesquisar utilizadores</h3>
+
+        <input
+            type="search"
+            id="pesquisa"
+            class="search-box"
+            placeholder="Pesquisar por nome, e-mail, WhatsApp, cidade ou negócio..."
+        >
+
+        <div id="userList">
+            A carregar utilizadores...
+        </div>
+
+        <div id="userDetails"></div>
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://orutfhzfueiigepensux.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_60dRQMcfmibbmkrwcml4WQ_FOnyJtxg";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+const ADMIN_UID = "e908407d-fe5c-49ad-9e54-2d6184bed805";
+
+async function verificarAdministrador() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error || !data.session) {
+        window.location.href = "admin.html";
+        return false;
+    }
+
+    if (data.session.user.id !== ADMIN_UID) {
+        alert("Acesso não autorizado.");
+        window.location.href = "admin.html";
+        return false;
+    }
+
+    return true;
+}
+verificarAdministrador();
+let utilizadores = [];
+
+async function carregarUtilizadores() {
+    const autorizado = await verificarAdministrador();
+
+    if (!autorizado) return;
+
+    const lista = document.getElementById("userList");
+
+    lista.textContent = "A carregar utilizadores...";
+
+    const { data, error } = await db.rpc(
+        "precific_admin_utilizadores"
+    );
+
+    if (error) {
+        lista.textContent = "Erro ao carregar utilizadores.";
+        console.error(error);
+        return;
+    }
+
+    utilizadores = data || [];
+    mostrarUtilizadores(utilizadores);
+}
+
+function mostrarUtilizadores(dados) {
+    const lista = document.getElementById("userList");
+    lista.replaceChildren();
+
+    if (dados.length === 0) {
+        lista.textContent = "Nenhum utilizador encontrado.";
+        return;
+    }
+
+    dados.forEach(u => {
+        const botao = document.createElement("button");
+
+        botao.type = "button";
+        botao.textContent = `${u.nome || "Sem nome"} | ${u.email}`;
+
+        botao.style.display = "block";
+        botao.style.width = "100%";
+        botao.style.margin = "8px 0";
+        botao.style.padding = "12px";
+        botao.addEventListener("click", () => mostrarDetalhes(u));
+
+        lista.appendChild(botao);
+    });
+}
+
+function mostrarDetalhes(u) {
+    const area = document.getElementById("userDetails");
+    area.replaceChildren();
+
+    const campos = [
+        ["Nome", u.nome],
+        ["E-mail", u.email],
+        ["WhatsApp", u.whatsapp],
+        ["Cidade", u.cidade],
+        ["Tipo de negócio", u.tipo_negocio],
+        ["Data de registo", u.criado_em
+            ? new Date(u.criado_em).toLocaleDateString("pt-PT")
+            : "Não informado"],
+        ["Partilha de mercado", u.partilha_mercado ? "Sim" : "Não"]
+    ];
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = "Ficha do utilizador";
+    area.appendChild(titulo);
+
+    campos.forEach(([nome, valor]) => {
+        const p = document.createElement("p");
+        p.textContent = `${nome}: ${valor || "Não informado"}`;
+        area.appendChild(p);
+    });
+}
+
+document.getElementById("pesquisa").addEventListener("input", function () {
+    const termo = this.value.toLowerCase().trim();
+
+    const resultados = utilizadores.filter(u =>
+        [
+            u.nome,
+            u.email,
+            u.whatsapp,
+            u.cidade,
+            u.tipo_negocio
+        ].some(valor =>
+            String(valor || "").toLowerCase().includes(termo)
+        )
+    );
+
+    mostrarUtilizadores(resultados);
+});
+
+carregarUtilizadores();
+</script>
+</body>
+</html>
