@@ -309,7 +309,7 @@
     <h3>Gestão de Utilizadores</h3>
     <div id="userList">A carregar utilizadores...</div>
     <div id="userDetails" style="margin-top:20px;"></div>
-</div>
+    <div id="userDetails" style="margin-top:20px;"></div>
 
         </div>
 
@@ -650,6 +650,19 @@ async function carregarUtilizadores() {
 }
 
 carregarUtilizadores();
+// RESTAURAR SESSÃO DO ADMINISTRADOR
+async function restaurarSessaoAdmin() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error || !data.session) {
+        showLogin();
+        return;
+    }
+
+    await showDashboard(data.session.user);
+}
+
+restaurarSessaoAdmin();
     </script>
 
 </body>
