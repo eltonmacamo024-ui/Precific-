@@ -663,8 +663,57 @@ async function restaurarSessaoAdmin() {
 }
 
 restaurarSessaoAdmin();
-    </script>
+async function carregarHistoricoAdmin() {
+    const area = document.getElementById("historicoAdmin");
 
+    area.textContent = "A carregar histórico...";
+
+    const { data, error } = await db
+        .from("historico_atividades")
+        .select(`
+            id,
+            user_id,
+            tipo_atividade,
+            descricao,
+            criado_em
+        `)
+        .order("criado_em", { ascending: false })
+        .limit(50);
+
+    if (error) {
+        area.textContent = "Não foi possível carregar o histórico.";
+        console.error(error);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        area.textContent = "Ainda não existem actividades registadas.";
+        return;
+    }
+
+    area.replaceChildren();
+
+    data.forEach(item => {
+        const linha = document.createElement("p");
+
+        linha.textContent =
+            `${item.tipo_atividade} | ${item.descricao} | ` +
+            `${new Date(item.criado_em).toLocaleString("pt-PT")}`;
+
+        area.appendChild(linha);
+    });
+}
+
+carregarHistoricoAdmin();
+    </script>
+<!-- HISTÓRICO DE ACTIVIDADES -->
+<div class="panel" style="margin-top:25px;">
+    <h3>Histórico de Actividades</h3>
+
+    <div id="historicoAdmin">
+        A carregar histórico de actividades...
+    </div>
+</div>
 </body>
 
 </html>
