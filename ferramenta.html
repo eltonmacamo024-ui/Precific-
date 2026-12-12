@@ -424,6 +424,13 @@ $("rok").disabled=true;var r=await sb.auth.verifyOtp({email:RE,token:c,type:"rec
 if(r.error){$("rok").disabled=false;say(/expired|invalid/i.test(r.error.message||"")?"Código inválido ou expirado. Pede um novo código.":"Não foi possível verificar: "+r.error.message);return}
 var u=await sb.auth.updateUser({password:pw});$("rok").disabled=false;
 if(u.error){say("Não foi possível guardar a palavra-passe: "+u.error.message);return}
+await sb.rpc("precific_registar_atividade", {
+    p_tipo: "login",
+    p_descricao: "Utilizador iniciou sessão",
+    p_entidade: "conta",
+    p_entidade_id: r.data.user.id
+});
+
 say("");await enter(r.data.user)});
 $("rback").addEventListener("click",function(){$("ta1").click()});
 var PEND="";
