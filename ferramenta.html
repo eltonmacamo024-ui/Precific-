@@ -460,9 +460,22 @@ if(r.error){var em0=r.error.message||"";
 say(/registered|already/i.test(em0)?"Este e-mail já tem conta. Usa a opção Entrar.":/rate limit/i.test(em0)?"O Supabase atingiu o limite de e-mails. Desactiva Confirm email nas definições ou tenta daqui a uma hora.":/password/i.test(em0)?"Palavra-passe não aceite: "+em0:/invalid.*email|email.*invalid/i.test(em0)?"Este e-mail não é válido.":/not allowed|disabled/i.test(em0)?"Os novos registos estão desactivados no Supabase.":/fetch|network|load failed/i.test(em0)?"Sem ligação ao servidor. Verifica a internet e tenta de novo.":"Não foi possível criar a conta: "+em0);return}
 reportSignup(d,$("sk").checked);if(r.data.session){say("");await enter(r.data.user)}else{say("");showCode(d.email)}});
 $("pshare").addEventListener("change",async function(){if(!ME)return;var r=await sb.from("perfis").update({partilha_mercado:this.checked}).eq("id",ME.id);if(!r.error&&PERFIL)PERFIL.partilha_mercado=this.checked});
-$("sair").addEventListener("click",async function(){await sb.auth.signOut();ME=null;PERFIL=null;S.items=[];S.hist=[];editId=null;PF.concat(FX).forEach(function(k){$(k).value=""});$("le").value="";$("lp").value="";calc();show(false);$("ta1").click()});
-function renderV2(){
+$("sair").addEventListener("click", async function(){
+    if(ME){
+        await sb.rpc("precific_registar_atividade", {
+            p_tipo: "logout",
+            p_descricao: "Utilizador terminou sessão",
+            p_entidade: "conta",
+            p_entidade_id: ME.id
+        });
+    }
 
+    await sb.auth.signOut();
+    ME=null;PERFIL=null;S.items=[];S.hist=[];editId=null;
+    PF.concat(FX).forEach(function(k){$(k).value=""});
+    $("le").value="";$("lp").value="";
+    calc();show(false);$("ta1").click()
+});
 var cf=cfTotal(),it=S.items.map(function(o){var g=o.f,cv=num(g.mat)+num(g.emb)+num(g.tra)+num(g.mod),p=num(g.p),q=num(g.qty);return{id:o.id,n:g.prod||"Produto",p:p,q:q,cv:cv,fat:p*q,cvt:cv*q,ct:(p-cv)*q,mg:p>0?(p-cv)/p:0}});
 var fat=0,cvt=0;it.forEach(function(x){fat+=x.fat;cvt+=x.cvt});
 var ct=fat-cvt,luc=ct-cf,mm=fat>0?ct/fat:0;
@@ -487,7 +500,7 @@ var wa=v("wa")/100,wc=v("wc")/100,wq=v("wq")/100,f2=0,c2=0;
 it.forEach(function(x){f2+=x.p*(1+wa)*x.q*(1+wq);c2+=x.cv*(1+wc)*x.q*(1+wq)});
 var l2=f2-c2-cf,m2=f2>0?(f2-c2)/f2:0,pe2=m2>0&&cf>0?cf/m2:NaN;
 $("wif").innerHTML=it.length&&(wa||wc||wq)?row("Novo lucro líquido por mês",f(l2),l2>=0?"good":"bad")+row("Diferença para hoje",(l2-luc>=0?"+":"")+f(l2-luc),l2-luc>=0?"good":"bad")+row("Novo valor que precisas de vender",isFinite(pe2)?f(pe2):"-"):'<p class="mu">Escreve uma variação para ver o efeito.</p>';
-}
+
 
 calc();
 boot();
