@@ -131,6 +131,7 @@ async function carregarUtilizadores() {
     const { data, error } = await db.rpc(
         "precific_admin_utilizadores"
     );
+    console.log("Resultado:", { data, error });
 
     if (error) {
         lista.textContent = "Erro ao carregar utilizadores.";
