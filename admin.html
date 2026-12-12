@@ -648,7 +648,6 @@ async function carregarUtilizadores() {
         lista.appendChild(botao);
     });
 }
-
 carregarUtilizadores();
 // RESTAURAR SESSÃO DO ADMINISTRADOR
 async function restaurarSessaoAdmin() {
@@ -662,7 +661,10 @@ async function restaurarSessaoAdmin() {
     await showDashboard(data.session.user);
 }
 
-restaurarSessaoAdmin();
+carregarUtilizadores();
+restaurarSessaoAdmin().then(() => {
+    carregarHistoricoAdmin();
+});
 async function carregarHistoricoAdmin() {
     const area = document.getElementById("historicoAdmin");
 
@@ -704,7 +706,7 @@ async function carregarHistoricoAdmin() {
     });
 }
 
-carregarHistoricoAdmin();
+
     </script>
 <!-- HISTÓRICO DE ACTIVIDADES -->
 <div class="panel" style="margin-top:25px;">
