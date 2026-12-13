@@ -500,8 +500,6 @@ var wa=v("wa")/100,wc=v("wc")/100,wq=v("wq")/100,f2=0,c2=0;
 it.forEach(function(x){f2+=x.p*(1+wa)*x.q*(1+wq);c2+=x.cv*(1+wc)*x.q*(1+wq)});
 var l2=f2-c2-cf,m2=f2>0?(f2-c2)/f2:0,pe2=m2>0&&cf>0?cf/m2:NaN;
 $("wif").innerHTML=it.length&&(wa||wc||wq)?row("Novo lucro líquido por mês",f(l2),l2>=0?"good":"bad")+row("Diferença para hoje",(l2-luc>=0?"+":"")+f(l2-luc),l2-luc>=0?"good":"bad")+row("Novo valor que precisas de vender",isFinite(pe2)?f(pe2):"-"):'<p class="mu">Escreve uma variação para ver o efeito.</p>';
-
-
 calc();
 boot();
 </script>
